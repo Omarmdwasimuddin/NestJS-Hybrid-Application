@@ -116,8 +116,8 @@ Hello from REST API!
 TCP port browser দিয়ে test করা যায় না। Project-এর root-এ `test-client.js` বানাও:
 
 ```js
-const { ClientProxyFactory, Transport } = require('@nestjs/microservices');
-const { firstValueFrom } = require('rxjs');
+import { ClientProxyFactory, Transport } from '@nestjs/microservices';
+import { firstValueFrom } from 'rxjs';
 
 async function main() {
   const client = ClientProxyFactory.create({
@@ -125,11 +125,14 @@ async function main() {
     options: { port: 8889 },
   });
 
-  const reply = await firstValueFrom(
-    client.send({ cmd: 'get_status' }, { from: 'test-client' }),
-  );
-  console.log('Reply:', reply);
-  client.close();
+  try {
+    const reply = await firstValueFrom(
+      client.send({ cmd: 'get_status' }, { from: 'test-client' }),
+    );
+    console.log('Reply:', reply);
+  } finally {
+    client.close(); // error হলেও connection বন্ধ হবে
+  }
 }
 
 main().catch(console.error);
